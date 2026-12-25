@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+**/.venv/
+venv/
+env/
+
+# Environment & Secrets (NEVER commit real keys)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Raw & staging data (large / regenerated offline)
+backend/data/raw/*
+!backend/data/raw/.gitkeep
+backend/data/staging/*
+!backend/data/staging/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/staging/*
+!data/staging/.gitkeep
+
+# Large SQLite DB (>100 MB GitHub limit) — upload as a GitHub Release asset instead
+backend/data/artifacts/josaa.sqlite
+
+# Temporary ChromaDB working copy
+.tmp/
+/tmp/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Testing & coverage
+.pytest_cache/
+**/.pytest_cache/
+htmlcov/
+.coverage
+
+# Frontend
+**/node_modules/
+**/dist/
+archive/

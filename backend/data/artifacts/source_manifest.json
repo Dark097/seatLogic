@@ -1,0 +1,28 @@
+{
+  "artifact_version": "0.1.0-phase1",
+  "built_at_utc": "2026-12-25T20:54:06.756220+00:00",
+  "source_name": "Harith-Y/JoSAA-CSAB-Closing-Rank-Predictor (compiled JoSAA CSV)",
+  "source_repo": "https://github.com/Harith-Y/JoSAA-CSAB-Closing-Rank-Predictor",
+  "source_url": "https://raw.githubusercontent.com/Harith-Y/JoSAA-CSAB-Closing-Rank-Predictor/main/data/josaa_ranks.csv",
+  "official_reference_url": "https://josaa.admissions.nic.in/Applicant/SeatAllotmentResult/currentorcr.aspx",
+  "license_note": "No explicit SPDX license specified in GitHub repo; underlying data is public JoSAA counselling archive.",
+  "raw_csv_path": "data\\raw\\josaa_ranks.csv",
+  "raw_csv_sha256": "aa6f7e32bc28f0684e435b6bf5d57581028ce00541cc70075cd3580472232a02",
+  "raw_row_count": 588619,
+  "sqlite_path": "data\\artifacts\\josaa.sqlite",
+  "sqlite_row_count": 426253,
+  "sqlite_size_mb": 152.82,
+  "year_window_requested": [
+    2020,
+    2026
+  ],
+  "years_present": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ]
+}

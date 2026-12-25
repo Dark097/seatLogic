@@ -1,0 +1,12 @@
+{
+  "provider": "fastembed",
+  "model_name": "BAAI/bge-small-en-v1.5",
+  "dimension": 384,
+  "pooling": "cls (FastEmbed BGE default)",
+  "normalized": true,
+  "sample_l2_norm": 1.0,
+  "distance_metric": "cosine",
+  "query_instruction_prefix": "Represent this sentence for searching relevant passages: ",
+  "collection_name": "josaa_rules",
+  "chunk_count": 1471
+}
