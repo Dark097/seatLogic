@@ -1,0 +1,24 @@
+# Render Blueprint for SeatLogic Backend (Free Tier — 512 MB RAM, 1 worker)
+services:
+  - type: web
+    name: seatlogic-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CHROMA_WORKING_DIR
+        value: /tmp/seatlogic_chroma
+      - key: SQLITE_RELEASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

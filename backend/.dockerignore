@@ -1,0 +1,11 @@
+# Never copy local dev env, secrets, raw PDFs, or caches into the cloud image
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+data/raw/
+data/staging/
+tests/
