@@ -24,10 +24,16 @@ COPY data/artifacts/ ./data/artifacts/
 
 # Download large josaa.sqlite (>100 MB) from GitHub Release during build and verify it
 ARG SQLITE_RELEASE_URL="https://github.com/Dark097/seatLogic/releases/download/v1.0.0/josaa.sqlite"
-RUN if [ ! -f "data/artifacts/josaa.sqlite" ]; then \
-      echo "Downloading josaa.sqlite from release: $SQLITE_RELEASE_URL" && \
-      curl -fSL "$SQLITE_RELEASE_URL" -o data/artifacts/josaa.sqlite; \
-    fi && \
+RUN set -eu; \
+    DEFAULT_URL="https://github.com/Dark097/seatLogic/releases/download/v1.0.0/josaa.sqlite"; \
+    URL="$(printf '%s' "${SQLITE_RELEASE_URL:-}" | tr -d '[:space:]')"; \
+    if [ -z "$URL" ]; then URL="$DEFAULT_URL"; fi; \
+    echo "Downloading josaa.sqlite from: $URL"; \
+    if ! curl -fSL --retry 3 --retry-delay 2 "$URL" -o data/artifacts/josaa.sqlite; then \
+      echo "Primary URL failed; retrying verified default URL..."; \
+      curl -fSL --retry 3 --retry-delay 2 "$DEFAULT_URL" -o data/artifacts/josaa.sqlite; \
+    fi; \
+    ls -lh data/artifacts/josaa.sqlite; \
     python -c "import sqlite3, os; p='data/artifacts/josaa.sqlite'; sz=os.path.getsize(p); c=sqlite3.connect(p); n=c.execute('SELECT COUNT(*) FROM or_cr').fetchone()[0]; print(f'Verified josaa.sqlite: {sz} bytes, {n} rows'); assert n > 100000"
 
 # Pre-create writable temp dir for ChromaDB working copy
