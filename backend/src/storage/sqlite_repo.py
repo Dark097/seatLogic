@@ -7,8 +7,9 @@ loaded into cloud RAM) and prevents SQL injection.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from src.config.settings import settings
 
@@ -17,10 +18,18 @@ class SQLiteRepo:
     def __init__(self, db_path: Path | None = None) -> None:
         self.db_path = db_path or settings.sqlite_db_path
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        resolved = self.db_path.resolve().as_posix()
+        try:
+            conn = sqlite3.connect(f"file:{resolved}?mode=ro&immutable=1", uri=True)
+        except sqlite3.OperationalError:
+            conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            yield conn
+        finally:
+            conn.close()
 
     def get_available_years(self) -> list[int]:
         with self._connect() as conn:

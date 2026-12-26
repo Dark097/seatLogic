@@ -41,12 +41,18 @@ app.middleware("http")(make_rate_limit_middleware(SimpleRateLimiter(max_requests
 async def safe_exception_handler(request: Request, exc: Exception):
     ref_id = str(uuid.uuid4())[:8]
     logger.exception("Unhandled error ref=%s path=%s", ref_id, request.url.path)
+    headers = {}
+    req_origin = request.headers.get("origin")
+    if req_origin and (req_origin in origins or "*" in origins):
+        headers["Access-Control-Allow-Origin"] = req_origin
+        headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
         status_code=500,
         content={
             "detail": "Something went wrong while processing your request. Please try again.",
             "reference_id": ref_id,
         },
+        headers=headers,
     )
 
 
