@@ -22,19 +22,23 @@ COPY api/ ./api/
 COPY src/ ./src/
 COPY data/artifacts/ ./data/artifacts/
 
-# Download large josaa.sqlite (>100 MB) from GitHub Release during build and verify it
+# Download verified josaa.sqlite (>100 MB) from GitHub Release during build
 ARG SQLITE_RELEASE_URL="https://github.com/Dark097/seatLogic/releases/download/v1.0.0/josaa.sqlite"
 RUN set -eu; \
     DEFAULT_URL="https://github.com/Dark097/seatLogic/releases/download/v1.0.0/josaa.sqlite"; \
     URL="$(printf '%s' "${SQLITE_RELEASE_URL:-}" | tr -d '[:space:]')"; \
     if [ -z "$URL" ]; then URL="$DEFAULT_URL"; fi; \
+    check_db() { \
+      python -c "import sqlite3, os; p='data/artifacts/josaa.sqlite'; assert os.path.exists(p) and os.path.getsize(p) > 100000000, f'Bad size: {os.path.getsize(p) if os.path.exists(p) else -1}'; c=sqlite3.connect(p); n=c.execute('SELECT COUNT(*) FROM or_cr').fetchone()[0]; assert n > 100000, f'Low row count: {n}'; print(f'Verified josaa.sqlite: {os.path.getsize(p)} bytes, {n} rows')"; \
+    }; \
     echo "Downloading josaa.sqlite from: $URL"; \
-    if ! curl -fSL --retry 3 --retry-delay 2 "$URL" -o data/artifacts/josaa.sqlite; then \
-      echo "Primary URL failed; retrying verified default URL..."; \
+    curl -fSL --retry 3 --retry-delay 2 "$URL" -o data/artifacts/josaa.sqlite || true; \
+    if ! check_db; then \
+      echo "Downloaded file from SQLITE_RELEASE_URL was invalid (e.g. HTML page). Downloading from verified default URL..."; \
+      rm -f data/artifacts/josaa.sqlite; \
       curl -fSL --retry 3 --retry-delay 2 "$DEFAULT_URL" -o data/artifacts/josaa.sqlite; \
-    fi; \
-    ls -lh data/artifacts/josaa.sqlite; \
-    python -c "import sqlite3, os; p='data/artifacts/josaa.sqlite'; sz=os.path.getsize(p); c=sqlite3.connect(p); n=c.execute('SELECT COUNT(*) FROM or_cr').fetchone()[0]; print(f'Verified josaa.sqlite: {sz} bytes, {n} rows'); assert n > 100000"
+      check_db; \
+    fi
 
 # Pre-create writable temp dir for ChromaDB working copy
 RUN mkdir -p /tmp/seatlogic_chroma
